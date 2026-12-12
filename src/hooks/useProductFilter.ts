@@ -14,8 +14,13 @@ const DEFAULT_FILTER: FilterState = {
 
 export function useProductFilter(initialProducts?: Product[]) {
   const source = initialProducts ?? products;
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER);
+  const maxPrice = Math.max(250, ...source.map(p => Math.ceil(p.price)));
+  const [selected, setFilters] = useState<FilterState>(DEFAULT_FILTER);
 
+  const filters = useMemo<FilterState>(() => ({
+    ...selected,
+    priceRange: selected.priceRange === DEFAULT_FILTER.priceRange ? [0, maxPrice] : selected.priceRange,
+  }), [selected, maxPrice]);
   const filtered = useMemo(() => {
     let result = [...source];
 
@@ -80,5 +85,5 @@ export function useProductFilter(initialProducts?: Product[]) {
 
   const resetFilters = () => setFilters(DEFAULT_FILTER);
 
-  return { filters, filtered, updateFilter, resetFilters };
+  return { maxPrice, filters, filtered, updateFilter, resetFilters };
 }

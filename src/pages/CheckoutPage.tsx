@@ -1,3 +1,8 @@
+import { useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { request, refreshCatalog, useStore } from "@/lib/store/account";
+import { Input } from "@/components/ui/input";
+import { StoreLogo } from "@/components/layout/StoreLogo";
 import { Link } from "react-router-dom";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +11,13 @@ import { formatPrice } from "@/lib/utils";
 
 export function CheckoutPage() {
   const { items, getSubtotal, clearCart } = useCartStore();
+  const user = useStore(s => s.user);
+  const navigate = useNavigate();
+  const [id] = useState(() => crypto.randomUUID());
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (user === undefined) return null;
+  if (!user) return <Navigate to="/login?checkout" replace />;
   const subtotal = getSubtotal();
   const shipping = subtotal >= 75 ? 0 : subtotal ? 8.99 : 0;
   if (!items.length)
@@ -24,14 +36,30 @@ export function CheckoutPage() {
           to="/"
           className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> OtakuVault
+          <ArrowLeft className="h-4 w-4" /> <StoreLogo />
         </Link>
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <form
             className="rounded-2xl border border-border/60 bg-card p-6 md:p-8"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault();
-              clearCart();
+              setBusy(true);
+              try {
+                await request("orders", {
+                  ...Object.fromEntries(new FormData(event.currentTarget)),
+                  id,
+                  items: items.map(item => ({
+                    productId: item.product.id, price: item.product.price, quantity: item.quantity,
+                    size: item.selectedSize, color: item.selectedColor, edition: item.selectedEdition,
+                  })),
+                });
+                clearCart();
+                refreshCatalog().catch(console.error);
+                navigate("/" + user.role, { replace: true });
+              } catch (e) {
+                setError((e as Error).message);
+                setBusy(false);
+              }
             }}
           >
             <h1 className="font-display text-3xl font-black">Checkout</h1>
@@ -54,7 +82,10 @@ export function CheckoutPage() {
                   className="text-sm font-medium sm:last:col-span-2"
                 >
                   {label}
-                  <input
+                  <Input
+                    name={label}
+                    type={label === "Email address" ? "email" : "text"}
+                    defaultValue={label === "Email address" ? user.email : undefined}
                     required
                     placeholder={label}
                     className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 outline-none focus:border-purple-500"
@@ -62,8 +93,8 @@ export function CheckoutPage() {
                 </label>
               ))}
             </div>
-            <Button
-              type="submit"
+            {error && <p role="alert">{error}</p>}
+            <Button disabled={busy} type="submit"
               variant="gradient"
               size="lg"
               className="mt-8 w-full"

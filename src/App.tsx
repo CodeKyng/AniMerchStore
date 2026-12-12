@@ -1,3 +1,5 @@
+import { AuthPage } from "@/pages/AuthPage";
+import { Dashboard } from "@/pages/PrivatePages/Dashboard";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -10,6 +12,8 @@ import { CheckoutPage } from "@/pages/CheckoutPage";
 
 function AppLayout() {
   const location = useLocation();
+  if (location.pathname === "/login") return <AuthPage key="login" />;
+  if (location.pathname === "/signup") return <AuthPage key="signup" signup />;
   const isCheckout = location.pathname === "/checkout";
 
   return (
@@ -17,6 +21,8 @@ function AppLayout() {
       {!isCheckout && <Header />}
       <main className={isCheckout ? "" : "pt-20"}>
         <Routes>
+          <Route path="/admin" element={<Dashboard role="admin" />} />
+          <Route path="/buyer" element={<Dashboard role="buyer" />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/products/:productId" element={<ProductDetailPage />} />

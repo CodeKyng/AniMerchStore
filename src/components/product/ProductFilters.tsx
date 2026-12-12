@@ -28,6 +28,7 @@ const CATEGORY_OPTIONS: Category[] = [
 const RATING_OPTIONS = [4.5, 4, 3.5, 3];
 
 interface FiltersProps {
+  maxPrice: number;
   filters: FilterState;
   onUpdate: <K extends keyof FilterState>(
     key: K,
@@ -75,7 +76,7 @@ function FilterSection({
   );
 }
 
-export function ProductFilters({
+export function ProductFilters({ maxPrice,
   filters,
   onUpdate,
   onReset,
@@ -86,7 +87,7 @@ export function ProductFilters({
     filters.categories.length +
     (filters.inStock ? 1 : 0) +
     (filters.minRating > 0 ? 1 : 0) +
-    (filters.priceRange[0] > 0 || filters.priceRange[1] < 250 ? 1 : 0);
+    (filters.priceRange[0] > 0 || filters.priceRange[1] < maxPrice ? 1 : 0);
 
   const toggleSeries = (s: Series) => {
     onUpdate(
@@ -196,7 +197,7 @@ export function ProductFilters({
           <div className="mt-4 px-1">
             <Slider
               min={0}
-              max={250}
+              max={maxPrice}
               step={5}
               value={filters.priceRange}
               onValueChange={(v) =>

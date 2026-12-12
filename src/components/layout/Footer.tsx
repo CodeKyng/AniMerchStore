@@ -1,5 +1,6 @@
+import { StoreLogo } from "@/components/layout/StoreLogo";
 import { Link } from 'react-router-dom';
-import { Zap, Twitter, Instagram, Youtube, Github } from 'lucide-react';
+import { Twitter, Instagram, Youtube, Github } from 'lucide-react';
 import { franchises } from '@/lib/data/series';
 import { Separator } from '@/components/ui/separator';
 
@@ -42,12 +43,7 @@ export function Footer() {
           {/* Brand col */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-vault-gradient flex items-center justify-center shadow-glow-purple">
-                <Zap className="w-4 h-4 text-white" />
-              </div>
-              <span className="font-display font-black text-xl">
-                <span className="text-gradient-purple-pink">Otaku</span>Vault
-              </span>
+              <StoreLogo />
             </Link>
             <p className="text-sm text-muted-foreground max-w-xs mb-6">
               Premium anime merch for serious collectors. Limited drops, exclusive collabs, and the highest quality figures in the game.
@@ -106,7 +102,7 @@ export function Footer() {
         <Separator className="mb-8" />
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <p>© 2024 OtakuVault. All rights reserved.</p>
+          <p>© 2024 Animerch Store. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>

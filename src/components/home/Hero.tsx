@@ -103,7 +103,7 @@ export function Hero() {
               variants={itemVariants}
               className="text-lg text-muted-foreground mb-8 max-w-md"
             >
-              {featured.subtitle} — Only available through OtakuVault.
+              {featured.subtitle} — Only available through Animerch Store.
             </motion.p>
 
             {/* CTA buttons */}

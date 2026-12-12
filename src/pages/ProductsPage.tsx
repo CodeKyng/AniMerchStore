@@ -1,16 +1,17 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, PackageSearch } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductFilters } from "@/components/product/ProductFilters";
 import { useProductFilter } from "@/hooks/useProductFilter";
-import { products } from "@/lib/data/products";
+import { useStore } from "@/lib/store/account";
 
 export function ProductsPage() {
+  const products = useStore(s => s.catalog);
   const [params] = useSearchParams();
-  const initialProducts = useMemo(() => products, []);
-  const { filters, filtered, updateFilter, resetFilters } =
-    useProductFilter(initialProducts);
+
+  const { maxPrice, filters, filtered, updateFilter, resetFilters } =
+    useProductFilter(products);
 
   useEffect(() => {
     const search = params.get("search") ?? "";
@@ -48,7 +49,7 @@ export function ProductsPage() {
         </div>
       </div>
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <ProductFilters
+        <ProductFilters maxPrice={maxPrice}
           filters={filters}
           onUpdate={updateFilter}
           onReset={resetFilters}

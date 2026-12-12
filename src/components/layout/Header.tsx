@@ -1,7 +1,10 @@
+import { useStore } from "@/lib/store/account";
+import { StoreLogo } from "@/components/layout/StoreLogo";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  UserRound,
   Search,
   ShoppingBag,
   Heart,
@@ -10,7 +13,6 @@ import {
   Menu,
   X,
   ChevronDown,
-  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +30,7 @@ const NAV_LINKS = [
 ];
 
 export function Header() {
+  const user = useStore(s => s.user);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [seriesMenuOpen, setSeriesMenuOpen] = useState(false);
@@ -63,18 +66,10 @@ export function Header() {
           scrolled ? "glass border-b border-border/50 py-2" : "py-4",
         )}
       >
-        <div className="container mx-auto px-4 flex items-center gap-4">
+        <div className="container mx-auto px-4 flex items-center gap-1 sm:gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 shrink-0 mr-2">
-            <div className="relative">
-              <div className="w-8 h-8 rounded-lg bg-vault-gradient flex items-center justify-center shadow-glow-purple">
-                <Zap className="w-4 h-4 text-white" />
-              </div>
-            </div>
-            <span className="font-display font-black text-xl tracking-tight hidden sm:block">
-              <span className="text-gradient-purple-pink">Otaku</span>
-              <span className="text-foreground">Vault</span>
-            </span>
+            <StoreLogo />
           </Link>
 
           {/* Desktop Nav */}
@@ -170,6 +165,12 @@ export function Header() {
               ) : (
                 <Moon className="w-5 h-5" />
               )}
+            </Button>
+
+            <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
+              <Link to={user ? "/" + user.role : "/login"} aria-label={user ? "My dashboard" : "Log in or sign up"}>
+                <UserRound className="h-5 w-5" />
+              </Link>
             </Button>
 
             {/* Wishlist */}
@@ -273,12 +274,7 @@ export function Header() {
               className="fixed inset-y-0 left-0 z-40 w-72 glass border-r border-border/50 p-6 lg:hidden overflow-y-auto"
             >
               <div className="flex items-center gap-2 mb-8">
-                <div className="w-8 h-8 rounded-lg bg-vault-gradient flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-white" />
-                </div>
-                <span className="font-display font-black text-xl">
-                  <span className="text-gradient-purple-pink">Otaku</span>Vault
-                </span>
+                <StoreLogo />
               </div>
 
               <nav className="space-y-1 mb-6">

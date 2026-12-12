@@ -3,12 +3,13 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Heart, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { products } from "@/lib/data/products";
+import { useStore } from "@/lib/store/account";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
 import { formatPrice } from "@/lib/utils";
 
 export function ProductDetailPage() {
+  const products = useStore(s => s.catalog);
   const { productId } = useParams();
   const navigate = useNavigate();
   const product = products.find((item) => item.id === productId);

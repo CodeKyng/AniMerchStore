@@ -2,9 +2,10 @@ import { Hero } from "@/components/home/Hero";
 import { ProductCarousel } from "@/components/home/ProductCarousel";
 import { FranchiseGrid } from "@/components/home/FranchiseGrid";
 import { LimitedEditionBanner } from "@/components/home/LimitedEditionBanner";
-import { products } from "@/lib/data/products";
+import { useStore } from "@/lib/store/account";
 
 export function HomePage() {
+  const products = useStore(s => s.catalog);
   return (
     <>
       <Hero />
