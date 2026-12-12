@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validProfile() {
+        let data = request.resource.data;
+        let isAdmin = request.auth.uid == 'bFJOw4pXCwY8Olu4rukDdF4j4H62'
+          && request.auth.token.email.lower() == 'animerchadmin@animerch.com';
+        let role = isAdmin ? 'admin' : 'buyer';
+        return data.keys().hasOnly(['uid', 'name', 'email', 'role', 'updatedAt'])
+          && data.uid == uid
+          && data.email == request.auth.token.email
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 254
+          && data.role == role
+          && data.updatedAt == request.time;
+      }
+      allow get: if owner();
+      allow create, update: if owner() && validProfile();
+    }
+
+    // The store API uses the Admin SDK and checks ownership and admin claims.
+    match /listings/{listing} {
+      allow read, write: if false;
+    }
+    match /orders/{order} {
+      allow read, write: if false;
+    }
+  }
+}

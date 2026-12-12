@@ -17,7 +17,7 @@ export function CheckoutPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   if (user === undefined) return null;
-  if (!user) return <Navigate to="/login?checkout" replace />;
+  if (!user) return <Navigate to="/login" replace />;
   const subtotal = getSubtotal();
   const shipping = subtotal >= 75 ? 0 : subtotal ? 8.99 : 0;
   if (!items.length)
@@ -55,7 +55,7 @@ export function CheckoutPage() {
                 });
                 clearCart();
                 refreshCatalog().catch(console.error);
-                navigate("/" + user.role, { replace: true });
+                navigate("/" + user.role + "/orders/" + id, { replace: true });
               } catch (e) {
                 setError((e as Error).message);
                 setBusy(false);

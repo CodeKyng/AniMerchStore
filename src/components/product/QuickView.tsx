@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useCartStore } from "@/lib/store/cartStore";
+import { addToCart } from "@/lib/addToCart";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
 import { formatPrice, formatDiscount, cn } from "@/lib/utils";
 import type { Product } from "@/types";
@@ -25,10 +25,7 @@ export function QuickView({ product, onClose }: QuickViewProps) {
   const [selectedVariants, setSelectedVariants] = useState<
     Record<string, string>
   >({});
-  const [qty] = useState(1);
 
-  const addItem = useCartStore((s) => s.addItem);
-  const openCart = useCartStore((s) => s.openCart);
   const { toggleItem, isWishlisted } = useWishlistStore();
 
   if (!product) return null;
@@ -38,15 +35,8 @@ export function QuickView({ product, onClose }: QuickViewProps) {
     : 0;
   const wishlisted = isWishlisted(product.id);
 
-  const handleAddToCart = () => {
-    for (let i = 0; i < qty; i++) {
-      addItem(product, {
-        size: selectedVariants["size"],
-        color: selectedVariants["color"],
-        edition: selectedVariants["edition"],
-      });
-    }
-    openCart();
+  const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
+    addToCart(event.currentTarget, product, selectedVariants, product.images[selectedImage]);
     onClose();
   };
 

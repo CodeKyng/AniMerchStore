@@ -174,7 +174,7 @@ export function Header() {
             </Button>
 
             {/* Wishlist */}
-            <Link to="/wishlist">
+            <Link to={user?.role === "buyer" ? "/buyer/wishlist" : "/wishlist"} aria-label="Wishlist">
               <Button
                 variant="ghost"
                 size="icon"
@@ -194,6 +194,8 @@ export function Header() {
               variant="ghost"
               size="icon"
               className="relative text-muted-foreground hover:text-foreground"
+              id="cart-button"
+              aria-label={`Open cart, ${cartCount} items`}
               onClick={openCart}
             >
               <ShoppingBag className="w-5 h-5" />
@@ -274,10 +276,14 @@ export function Header() {
               className="fixed inset-y-0 left-0 z-40 w-72 glass border-r border-border/50 p-6 lg:hidden overflow-y-auto"
             >
               <div className="flex items-center gap-2 mb-8">
-                <StoreLogo />
+                <Link to="/" onClick={() => setMobileMenuOpen(false)}><StoreLogo /></Link>
               </div>
 
               <nav className="space-y-1 mb-6">
+                <Link className="block px-3 py-2 font-medium text-primary" to={user ? "/" + user.role : "/login"} onClick={() => setMobileMenuOpen(false)}>
+                  {user ? "Dashboard" : "Log in"}
+                </Link>
+                {!user && <Link className="block px-3 py-2" to="/signup" onClick={() => setMobileMenuOpen(false)}>Sign up</Link>}
                 {NAV_LINKS.map((link) => (
                   <Link
                     key={link.label}

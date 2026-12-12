@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Customers } from "./Customers";
+import { Link, useSearchParams, Routes, Route, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { request, useStore } from "@/lib/store/account";
 import { formatPrice } from "@/lib/utils";
@@ -12,17 +12,41 @@ import { OrderHistory } from "../OrderHistory";
 
 export function AdminDashboard() {
   const catalog = useStore(s => s.catalog);
+  const lowStock = catalog.filter(p => p.stock <= 5);
+  return (
+    <Routes>
+      <Route path="orders/:orderId?" element={<OrderHistory admin />} />
+      <Route path="customers" element={<Customers />} />
+      <Route path="new" element={<NewListing />} />
+      <Route path="inventory" element={<Inventory />} />
+      <Route path="*" element={<Navigate to="/admin" replace />} />
+      <Route index element={
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { label: "Products", value: catalog.length, to: "/admin/inventory" },
+              { label: "5 or fewer left", value: lowStock.length, to: "/admin/inventory?low=1" },
+              { label: "New listing", value: "+", to: "/admin/new" },
+            ].map(item => <Link key={item.label} to={item.to}>
+              <Card className="p-5 hover:border-primary">
+                <p className="text-sm text-muted-foreground">{item.label}</p>
+                <p className="mt-2 text-3xl font-bold">{item.value}</p>
+              </Card>
+            </Link>)}
+          </div>
+          <OrderHistory admin recent />
+        </div>
+      } />
+    </Routes>
+  );
+}
+
+function NewListing() {
+  const catalog = useStore(s => s.catalog);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   return (
-    <Tabs defaultValue="catalog">
-      <TabsList>
-        <TabsTrigger value="catalog">Products ({catalog.length})</TabsTrigger>
-        <TabsTrigger value="customers">Customers & orders</TabsTrigger>
-      </TabsList>
-      <TabsContent value="customers"><OrderHistory admin /></TabsContent>
-      <TabsContent value="catalog" className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="max-w-2xl">
           <CardHeader><CardTitle>New listing</CardTitle></CardHeader>
           <CardContent>
             <form className="grid gap-4 text-sm [&_label]:grid [&_label]:gap-2" onSubmit={async event => {
@@ -60,16 +84,31 @@ export function AdminDashboard() {
             </form>
           </CardContent>
         </Card>
+  );
+}
+
+function Inventory() {
+  const catalog = useStore(s => s.catalog);
+  const [params] = useSearchParams();
+  const low = params.has("low");
+  const [query, setQuery] = useState("");
+  const results = catalog.filter(p => (!low || p.stock <= 5) &&
+    (p.name + " " + p.series).toLowerCase().includes(query.trim().toLowerCase()));
+  return (
         <Card>
-          <CardHeader><CardTitle>Inventory</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Inventory</CardTitle>
+            <Link className="text-sm text-primary" to={low ? "/admin/inventory" : "/admin/inventory?low=1"}>{low ? "Show all products" : "Show low stock"}</Link>
+            <Input aria-label="Search inventory" placeholder="Search product or series" value={query} onChange={e => setQuery(e.target.value)} />
+          </CardHeader>
           <CardContent className="max-h-[36rem] divide-y overflow-auto">
-            {catalog.map(p => <Link key={p.id} className="flex items-center gap-3 py-3 text-sm hover:text-primary" to={"/products/" + p.id}>
+            {!results.length && <p>No matching products.</p>}
+            {results.map(p => <Link key={p.id} className="flex items-center gap-3 py-3 text-sm hover:text-primary" to={"/products/" + p.id}>
               <img src={p.images[0]} alt="" className="h-12 w-12 rounded object-cover" />
               <div>{p.name}<p className="text-muted-foreground">{formatPrice(p.price)} · {p.stock} left</p></div>
             </Link>)}
           </CardContent>
         </Card>
-      </TabsContent>
-    </Tabs>
+
   );
 }

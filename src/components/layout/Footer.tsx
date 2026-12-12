@@ -1,6 +1,6 @@
 import { StoreLogo } from "@/components/layout/StoreLogo";
 import { Link } from 'react-router-dom';
-import { Twitter, Instagram, Youtube, Github } from 'lucide-react';
+import { useStore } from "@/lib/store/account";
 import { franchises } from '@/lib/data/series';
 import { Separator } from '@/components/ui/separator';
 
@@ -12,30 +12,32 @@ const FOOTER_LINKS = {
     { label: 'Apparel', href: '/products?category=Apparel' },
     { label: 'Exclusive Drops', href: '/products?category=Exclusive+Drops' },
   ],
-  Support: [
-    { label: 'FAQ', href: '#' },
-    { label: 'Shipping Info', href: '#' },
-    { label: 'Returns', href: '#' },
-    { label: 'Track Order', href: '#' },
-    { label: 'Contact Us', href: '#' },
-  ],
-  Company: [
-    { label: 'About Us', href: '#' },
-    { label: 'Blog', href: '#' },
-    { label: 'Careers', href: '#' },
-    { label: 'Press', href: '#' },
-    { label: 'Affiliates', href: '#' },
-  ],
 };
 
-const SOCIALS = [
-  { icon: Twitter, label: 'Twitter', href: '#' },
-  { icon: Instagram, label: 'Instagram', href: '#' },
-  { icon: Youtube, label: 'YouTube', href: '#' },
-  { icon: Github, label: 'GitHub', href: '#' },
-];
-
 export function Footer() {
+  const user = useStore(s => s.user);
+  const dashboard = "/" + (user?.role ?? "buyer");
+  const linksBySection = {
+    ...FOOTER_LINKS,
+    Account: [
+      ...(user ? [{ label: "Dashboard", href: dashboard }] : [
+        { label: "Log in", href: "/login" },
+        { label: "Sign up", href: "/signup" },
+      ]),
+      { label: "Orders", href: dashboard + "/orders" },
+      ...(user?.role === "admin" ? [
+        { label: "Inventory", href: "/admin/inventory" },
+        { label: "Customers", href: "/admin/customers" },
+      ] : [
+        { label: "Wishlist", href: user ? "/buyer/wishlist" : "/wishlist" },
+        { label: "Profile", href: "/buyer/profile" },
+      ]),
+    ],
+    Support: [
+      { label: "Shopping help", href: "/help" },
+      { label: "Order history", href: dashboard + "/orders" },
+    ],
+  };
   return (
     <footer className="border-t border-border/50 bg-card/50">
       <div className="container mx-auto px-4 py-16">
@@ -48,22 +50,11 @@ export function Footer() {
             <p className="text-sm text-muted-foreground max-w-xs mb-6">
               Premium anime merch for serious collectors. Limited drops, exclusive collabs, and the highest quality figures in the game.
             </p>
-            <div className="flex items-center gap-3">
-              {SOCIALS.map(({ icon: Icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-purple-500/50 hover:bg-purple-500/10 transition-all"
-                >
-                  <Icon className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
+
           </div>
 
           {/* Link columns */}
-          {Object.entries(FOOTER_LINKS).map(([category, links]) => (
+          {Object.entries(linksBySection).map(([category, links]) => (
             <div key={category}>
               <h4 className="font-semibold text-foreground mb-4 text-sm">{category}</h4>
               <ul className="space-y-2.5">
@@ -102,12 +93,8 @@ export function Footer() {
         <Separator className="mb-8" />
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <p>© 2024 Animerch Store. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-foreground transition-colors">Cookie Policy</a>
-          </div>
+          <p>© {new Date().getFullYear()} Animerch Store. All rights reserved.</p>
+
         </div>
       </div>
     </footer>

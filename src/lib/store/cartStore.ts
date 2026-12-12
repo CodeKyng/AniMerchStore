@@ -2,13 +2,15 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CartItem, Product } from '@/types';
 
+export type CartOptions = { size?: string; color?: string; edition?: string };
+
 interface CartStore {
   items: CartItem[];
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
-  addItem: (product: Product, opts?: { size?: string; color?: string; edition?: string }) => void;
+  addItem: (product: Product, opts?: CartOptions) => void;
   removeItem: (productId: string, size?: string, color?: string, edition?: string) => void;
   updateQuantity: (productId: string, quantity: number, size?: string, color?: string, edition?: string) => void;
   clearCart: () => void;

@@ -4,7 +4,7 @@ import { ArrowLeft, Heart, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useStore } from "@/lib/store/account";
-import { useCartStore } from "@/lib/store/cartStore";
+import { addToCart } from "@/lib/addToCart";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
 import { formatPrice } from "@/lib/utils";
 
@@ -15,8 +15,6 @@ export function ProductDetailPage() {
   const product = products.find((item) => item.id === productId);
   const [image, setImage] = useState(0);
   const [options, setOptions] = useState<Record<string, string>>({});
-  const addItem = useCartStore((state) => state.addItem);
-  const openCart = useCartStore((state) => state.openCart);
   const toggleItem = useWishlistStore((state) => state.toggleItem);
   const wishlisted = useWishlistStore((state) =>
     product ? state.isWishlisted(product.id) : false,
@@ -30,14 +28,7 @@ export function ProductDetailPage() {
         </Button>
       </div>
     );
-  const addToCart = () => {
-    addItem(product, {
-      size: options.size,
-      color: options.color,
-      edition: options.edition,
-    });
-    openCart();
-  };
+
   return (
     <div className="container mx-auto px-4 py-10">
       <button
@@ -128,7 +119,7 @@ export function ProductDetailPage() {
               size="lg"
               variant="gradient"
               className="flex-1"
-              onClick={addToCart}
+              onClick={event => addToCart(event.currentTarget, product, options, product.images[image])}
               disabled={!product.stock}
             >
               <ShoppingBag className="h-5 w-5" /> Add to cart

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Heart, ShoppingBag, Star, Eye, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useCartStore } from '@/lib/store/cartStore';
+import { addToCart } from "@/lib/addToCart";
 import { useWishlistStore } from '@/lib/store/wishlistStore';
 import { formatPrice, formatDiscount, cn } from '@/lib/utils';
 import type { Product } from '@/types';
@@ -19,8 +19,6 @@ export function ProductCard({ product, onQuickView, className }: ProductCardProp
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  const addItem = useCartStore((s) => s.addItem);
-  const openCart = useCartStore((s) => s.openCart);
   const { toggleItem, isWishlisted } = useWishlistStore();
   const wishlisted = isWishlisted(product.id);
 
@@ -31,8 +29,7 @@ export function ProductCard({ product, onQuickView, className }: ProductCardProp
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product);
-    openCart();
+    addToCart(e.currentTarget, product, {}, isHovered && product.images[1] ? product.images[1] : product.images[0]);
   };
 
   const handleWishlist = (e: React.MouseEvent) => {
