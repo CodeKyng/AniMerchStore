@@ -13,7 +13,8 @@ export function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const product = products.find((item) => item.id === productId);
-  const [image, setImage] = useState(0);
+  const [selection, setSelection] = useState({ productId, index: 0 });
+  const image = selection.productId === productId ? selection.index : 0;
   const [options, setOptions] = useState<Record<string, string>>({});
   const toggleItem = useWishlistStore((state) => state.toggleItem);
   const wishlisted = useWishlistStore((state) =>
@@ -43,14 +44,16 @@ export function ProductDetailPage() {
             <img
               src={product.images[image]}
               alt={product.name}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </div>
-          <div className="mt-3 flex gap-3">
+          <div className="mt-3 flex flex-wrap gap-3">
             {product.images.map((src, index) => (
               <button
-                key={src}
-                onClick={() => setImage(index)}
+                key={index}
+                aria-label={"View product image " + (index + 1)}
+                aria-pressed={image === index}
+                onClick={() => setSelection({ productId, index })}
                 className={`h-20 w-20 overflow-hidden rounded-lg border-2 ${image === index ? "border-purple-500" : "border-border"}`}
               >
                 <img src={src} alt="" className="h-full w-full object-cover" />

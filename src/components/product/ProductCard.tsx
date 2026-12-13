@@ -17,7 +17,6 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onQuickView, className }: ProductCardProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
 
   const { toggleItem, isWishlisted } = useWishlistStore();
   const wishlisted = isWishlisted(product.id);
@@ -29,7 +28,7 @@ export function ProductCard({ product, onQuickView, className }: ProductCardProp
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(e.currentTarget, product, {}, isHovered && product.images[1] ? product.images[1] : product.images[0]);
+    addToCart(e.currentTarget, product);
   };
 
   const handleWishlist = (e: React.MouseEvent) => {
@@ -53,8 +52,6 @@ export function ProductCard({ product, onQuickView, className }: ProductCardProp
       whileHover={{ y: -4 }}
       transition={{ duration: 0.3 }}
       className={cn('group relative', className)}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <Link to={`/products/${product.id}`} className="block">
         {/* Image container */}
@@ -69,21 +66,8 @@ export function ProductCard({ product, onQuickView, className }: ProductCardProp
             className={cn(
               'w-full h-full object-cover transition-all duration-500',
               imageLoaded ? 'opacity-100' : 'opacity-0',
-              isHovered && product.images[1] ? 'opacity-0' : 'opacity-100',
             )}
           />
-
-          {/* Second image on hover */}
-          {product.images[1] && (
-            <img
-              src={product.images[1]}
-              alt={product.name}
-              className={cn(
-                'absolute inset-0 w-full h-full object-cover transition-all duration-500',
-                isHovered ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-          )}
 
           {/* Gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

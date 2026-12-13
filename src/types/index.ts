@@ -34,6 +34,8 @@ export interface ProductReview {
 }
 
 export interface Product {
+  createdAt?: number;
+  imagePublicIds?: string[];
   id: string;
   name: string;
   price: number;

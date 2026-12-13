@@ -1,41 +1,12 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useStore } from '@/lib/store/account';
+import { formatPrice } from '@/lib/utils';
+import { useThemeStore } from '@/lib/store/themeStore';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Zap, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-
-const HERO_PRODUCTS = [
-  {
-    id: 1,
-    series: 'Jujutsu Kaisen',
-    title: 'Gojo Satoru\nInfinity Figure',
-    subtitle: 'Limited 1/6 Scale · LED Base',
-    badge: 'New Drop',
-    image: 'https://images.unsplash.com/photo-1608889476518-738c9b1dcb40?w=1200&q=85',
-    href: '/products/jjk-001',
-    accent: '#8b5cf6',
-  },
-  {
-    id: 2,
-    series: 'Demon Slayer',
-    title: 'Corps Streetwear\nHoodie Drop',
-    subtitle: '420 GSM · 6 Colours Available',
-    badge: 'Bestseller',
-    image: 'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=1200&q=85',
-    href: '/products/ds-002',
-    accent: '#ef4444',
-  },
-  {
-    id: 3,
-    series: 'One Piece',
-    title: 'Luffy Gear 5\nSun God Figure',
-    subtitle: 'Premium 1/6 Scale · Limited Stock',
-    badge: 'Limited',
-    image: 'https://images.unsplash.com/photo-1601513237763-10aaaa60fbcf?w=1200&q=85',
-    href: '/products/op-001',
-    accent: '#f59e0b',
-  },
-];
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -48,26 +19,53 @@ const itemVariants = {
 };
 
 export function Hero() {
-  const featured = HERO_PRODUCTS[0];
+  const theme = useThemeStore(state => state.theme);
+  const catalog = useStore(state => state.catalog);
+  const bestsellers = useMemo(
+    () => catalog.filter(product => product.isBestseller && product.stock > 0),
+    [catalog],
+  );
+  const [index, setIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const count = bestsellers.length;
+
+  useEffect(() => {
+    if (count < 2 || hovered || focused) return;
+    const timer = window.setInterval(() => {
+      setIndex(current => (current + 1) % count);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [count, index, hovered, focused]);
+
+  const featured = bestsellers[index % count] ?? catalog.find(product => product.stock > 0);
+  if (!featured) return null;
+  const upcoming = bestsellers.slice(index + 1).concat(bestsellers.slice(0, index))
+    .filter(product => product.id !== featured.id).slice(0, 2);
+  const words = featured.name.split(' ');
+  const split = Math.ceil(words.length / 2);
+  const title = [words.slice(0, split).join(' '), words.slice(split).join(' ')];
 
   return (
-    <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-vault-dark">
-      {/* Background image */}
-      <div className="absolute inset-0">
+    <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-white dark:bg-vault-dark">
+      <div className="absolute inset-x-0 top-0 h-[26rem] md:h-full">
         <img
-          src={featured.image}
+          src={theme === 'dark' ? '/hero-gojo.png' : '/hero-gojo-light.png'}
           alt=""
-          className="w-full h-full object-cover opacity-25"
+          fetchPriority="high"
+          className="h-full w-full object-cover object-[76%_top] md:object-[62%_top] xl:object-right-top"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-vault-dark via-vault-dark/80 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-vault-dark via-transparent to-transparent" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-white/95 via-white/60 dark:from-vault-dark/95 dark:via-vault-dark/55 to-transparent md:block" />
+        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent dark:from-vault-dark dark:via-vault-dark/30 md:via-transparent dark:md:via-transparent" />
       </div>
 
-      {/* Glow orbs */}
-      <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full bg-purple-600/20 blur-3xl animate-glow-pulse" />
-      <div className="absolute bottom-1/4 left-1/3 w-64 h-64 rounded-full bg-pink-600/15 blur-3xl animate-glow-pulse" style={{ animationDelay: '1s' }} />
-
-      <div className="container mx-auto px-4 py-24 relative z-10">
+      <div
+        className="container mx-auto px-4 pb-14 pt-64 md:py-24 relative z-10"
+        onMouseOver={event => setHovered(event.target instanceof Element && !!event.target.closest('a'))}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={event => setFocused(event.target.tagName === 'A')}
+        onBlur={() => setFocused(false)}
+      >
         <div className="max-w-3xl">
           <motion.div
             variants={containerVariants}
@@ -76,21 +74,22 @@ export function Hero() {
           >
             {/* Series badge */}
             <motion.div variants={itemVariants} className="mb-6">
-              <Badge className="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-sm px-4 py-1.5 font-medium">
+              <Badge className="bg-purple-100/90 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300 border border-purple-500/30 text-sm px-4 py-1.5 font-medium">
                 <Zap className="w-3.5 h-3.5 mr-1.5" />
-                {featured.series} · {featured.badge}
+                {featured.series} · {count ? 'Best Seller' : featured.category}
               </Badge>
             </motion.div>
 
             {/* Title */}
             <motion.h1
+              key={featured.id}
               variants={itemVariants}
-              className="font-display text-5xl md:text-7xl font-black leading-[0.95] tracking-tight mb-6"
+              className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[0.95] tracking-tight mb-6"
             >
-              {featured.title.split('\n').map((line, i) => (
+              {title.map((line, i) => (
                 <span key={i} className="block">
                   {i === 0 ? (
-                    <span className="text-white">{line}</span>
+                    <span className="text-slate-950 dark:text-white">{line}</span>
                   ) : (
                     <span className="text-gradient-purple-pink">{line}</span>
                   )}
@@ -101,15 +100,15 @@ export function Hero() {
             {/* Subtitle */}
             <motion.p
               variants={itemVariants}
-              className="text-lg text-muted-foreground mb-8 max-w-md"
+              className="text-lg text-slate-800 dark:text-slate-200 mb-8 max-w-md"
             >
-              {featured.subtitle} — Only available through Animerch Store.
+              {featured.category} · {formatPrice(featured.price)}
             </motion.p>
 
             {/* CTA buttons */}
             <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
               <Button variant="gradient" size="xl" asChild>
-                <Link to={featured.href}>
+                <Link to={"/products/" + featured.id} aria-label={"Shop Now: " + featured.name}>
                   <ShoppingBag className="w-5 h-5" />
                   Shop Now
                 </Link>
@@ -122,6 +121,25 @@ export function Hero() {
               </Button>
             </motion.div>
 
+            {count > 1 && (
+              <div className="mt-6 flex items-center gap-2">
+                {bestsellers.map((product, position) => (
+                  <button
+                    type="button"
+                    key={product.id}
+                    aria-label={"Show " + product.name}
+                    aria-pressed={product.id === featured.id}
+                    className="grid h-8 min-w-6 place-items-center"
+                    onClick={() => setIndex(position)}
+                  >
+                    <span className={product.id === featured.id
+                      ? "h-2 w-6 rounded-full bg-purple-500"
+                      : "h-2 w-2 rounded-full bg-foreground/40"} />
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Stats */}
             <motion.div
               variants={itemVariants}
@@ -133,8 +151,8 @@ export function Hero() {
                 { value: '4.9★', label: 'Average Rating' },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <p className="font-display font-bold text-2xl text-white">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+                  <p className="font-display font-bold text-2xl text-slate-950 dark:text-white">{stat.value}</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">{stat.label}</p>
                 </div>
               ))}
             </motion.div>
@@ -143,25 +161,25 @@ export function Hero() {
 
         {/* Mini product cards on the right */}
         <div className="hidden xl:flex flex-col gap-3 absolute right-12 top-1/2 -translate-y-1/2 w-52">
-          {HERO_PRODUCTS.slice(1).map((p, idx) => (
+          {upcoming.map((p, idx) => (
             <motion.div
               key={p.id}
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.6 + idx * 0.2, duration: 0.5 }}
             >
-              <Link to={p.href} className="group flex gap-3 glass rounded-xl p-3 hover:border-purple-500/30 transition-all">
+              <Link to={"/products/" + p.id} className="group flex gap-3 glass rounded-xl p-3 hover:border-purple-500/30 transition-all">
                 <img
-                  src={p.image}
+                  src={p.images[0]}
                   alt={p.series}
                   className="w-14 h-14 rounded-lg object-cover flex-shrink-0"
                 />
                 <div className="min-w-0">
                   <p className="text-[10px] text-muted-foreground">{p.series}</p>
                   <p className="text-xs font-semibold line-clamp-2 group-hover:text-purple-400 transition-colors">
-                    {p.title.replace('\n', ' ')}
+                    {p.name}
                   </p>
-                  <Badge variant="new" className="mt-1 text-[9px] px-1.5 py-0">{p.badge}</Badge>
+                  <Badge variant="new" className="mt-1 text-[9px] px-1.5 py-0">{formatPrice(p.price)}</Badge>
                 </div>
               </Link>
             </motion.div>

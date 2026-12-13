@@ -1,4 +1,4 @@
-import { doc, getDocFromServer, getFirestore, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, getDocs, doc, getDocFromServer, getFirestore, serverTimestamp, setDoc } from "firebase/firestore";
 import { onIdTokenChanged, signOut, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { create } from "zustand";
@@ -45,7 +45,10 @@ export const useStore = create<{
 }>(() => ({ user: undefined, profileError: false, catalog: products }));
 
 export async function refreshCatalog() {
-  const catalog = await request<Product[]>("products");
+  const snapshot = await getDocs(collection(db, "listings"));
+  const items = new Map(products.map(product => [product.id, product]));
+  for (const listing of snapshot.docs) items.set(listing.id, listing.data() as Product);
+  const catalog = [...items.values()].sort((a,b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   useStore.setState({ catalog });
 }
 

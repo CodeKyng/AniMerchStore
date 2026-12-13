@@ -1,15 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function storeAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'bFJOw4pXCwY8Olu4rukDdF4j4H62'
+        && request.auth.token.email.lower() == 'animerchadmin@animerch.com';
+    }
     match /users/{uid} {
       function owner() {
         return request.auth != null && request.auth.uid == uid;
       }
       function validProfile() {
         let data = request.resource.data;
-        let isAdmin = request.auth.uid == 'bFJOw4pXCwY8Olu4rukDdF4j4H62'
-          && request.auth.token.email.lower() == 'animerchadmin@animerch.com';
-        let role = isAdmin ? 'admin' : 'buyer';
+        let role = storeAdmin() ? 'admin' : 'buyer';
         return data.keys().hasOnly(['uid', 'name', 'email', 'role', 'updatedAt'])
           && data.uid == uid
           && data.email == request.auth.token.email
@@ -21,9 +24,16 @@ service cloud.firestore {
       allow create, update: if owner() && validProfile();
     }
 
-    // The store API uses the Admin SDK and checks ownership and admin claims.
     match /listings/{listing} {
-      allow read, write: if false;
+      allow read: if true;
+      allow create: if storeAdmin()
+        && request.resource.data.id == listing
+        && request.resource.data.images is list
+        && request.resource.data.images.size() > 0
+        && request.resource.data.images.size() <= 8
+        && request.resource.data.images[0].matches('https://res[.]cloudinary[.]com/crvleqfw/image/upload/.*')
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && request.resource.data.stock is int && request.resource.data.stock > 0;
     }
     match /orders/{order} {
       allow read, write: if false;
